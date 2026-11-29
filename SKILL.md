@@ -70,6 +70,30 @@ Test-Path 'E:\minimax H3\venv\Scripts\python.exe'                      # True �
 
 默认出画基准：`assets/looks/look-01-white-tank/host_look.jpg`（= preferred；路径可仍兼容旧名 vivi-zhuchi `host_look.jpg` 的用法：复制或软链到工程 assets）。
 
+## 参考图必须先等比裁到目标画幅（**first_frame 是纯拉伸**）
+
+ComfyUI 原生节点里两条路不一样，踩过一次就废一整支片：
+
+| 输入 | 节点内部行为 | 结果 |
+|---|---|---|
+| `first_frame` | `_resize(..., "disabled")` — **直接拉伸到画布**（`comfy_extras/nodes_minimax_h3.py:162`） | 非目标画幅的图 → 人物变形 |
+| `last_frame` | `_resize(..., "center")` — 等比 cover 裁切（同文件 `:168`） | 不变形 |
+
+**8 套定妆图统一是 864×1152（3:4）**，而交付画幅是 576×1024（9:16）。直接喂进去 = 横向压缩 1.333 倍：脸变窄变长、五官比例失调（2026-11-29 实测确认，成片肉眼可见「拉伸」）。
+
+**硬规**：喂 H3 前先等比中心裁到目标画幅，禁止把 3:4 原图直接当 `first_frame` 用。
+
+```bash
+# 864x1152 -> 648x1152 -> 576x1024
+# 裁剪宽 = 高 × 目标宽高比 = 1152 × 576/1024 = 648；左右各裁 (864-648)/2 = 108
+ffmpeg -i host_look.jpg -vf "crop=648:1152:108:0,scale=576:1024:flags=lanczos" ref-916.jpg
+```
+
+- 定妆资产文件本身**不改**（脸锁、左胸痣、构图仍以 `host_look.jpg` 为准），只改「喂给 H3 的输入张量」。
+- 出画宽高比变了就按同一式子重算：`裁剪宽 = 高 × (出画宽/出画高)`。
+- 自检：出画首帧与裁切后的参考图并排，人脸宽高比应一致；明显瘦长即为漏裁。
+- 副作用：漏裁时 first_frame 的拉伸还会在面颊/发际带出块状伪影，裁切后一并消失。
+
 ## 对口
 - **本机 MiniMax H3** + lipsync_repair；|lag|≤2（corr&lt;0.4 勿采信）。
 - 音频硬锚定（两台机通用）：`MiniMaxH3AddGuide(frame_idx=0)` 给音频条件，再用
