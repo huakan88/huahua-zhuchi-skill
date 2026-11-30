@@ -261,3 +261,39 @@ look-00～look-07 **全部保留**。本节能改的是**画质与生成/编码�
 - 数字人缩小后用框子框住再叠画面，不要抠像（抠图显傻）。
 - 框内背景保持与数字人原背景一致（如白底）。
 - 仍尽量露出上半身；开场收束仍真全屏。已交片不重做除非点名。
+
+## 横版 16:9 主持卡 + 对口出片（2026-11-30 新增 · koubo 实战）
+
+竖版是一天一个 GitHub 的全屏数字人；横版口播片只需要「开场 + 收尾」两段真人，正文不出现人。
+
+### 版式
+- 3:4 画面卡放右侧：宽 556（高 741）或 520（高 693），琥珀描边 2px、圆角 14、投影 0 26px 70px rgba(0,0,0,.6)。
+- 卡片下方贴角标「花花 · 主持」（琥珀底、深色字、字号 16、字距 2）。
+- 左侧放标题 / 下一期预告；字幕条 maxWidth 1360 居中、right 56 起排，两者永不重叠。
+- 开场 4–6 秒、收尾 3–5 秒；正文段落一律不出现真人，避免挤占信息位。
+
+### 出片（本机 H3，黑高领默认）
+```powershell
+& 'E:\minimax H3\venv\Scripts\python.exe' 'E:\minimax H3\tools\h3gen.py' `
+  --image '<look-02-black-turtleneck>/host_look.jpg' `
+  --guide-audio '<该段口播>.wav' `
+  --prompt "black turtleneck, upper body, realistic skin pores, natural lip articulation, subtle head and shoulder movement, documentary realism" `
+  --width 768 --height 1024 --frames 107 --steps 8 --mode standard --prefix h01 --json
+```
+- **必须** `--guide-audio` 硬锚定；`--ref-audio` 只是软参考，不能交付。
+- 帧数 = 音频秒数 × 24 后吸附 17k+5 网格：4.4s→107、4.6s→124、3.1s→73。8GB 卡单段 5–8 分钟。
+- 生成完放 `public/host/h01.mp4`（开场）、`h02.mp4`（收尾）。
+
+### 验收（三条都要过）
+1. **音轨对得上**：把 mp4 音轨与 guide wav 各取包络，相关 ≥0.9。注意 H3 会重造音色，波形相关低是正常的，**不能拿波形相关判对错**。
+2. **文字对得上**：whisper 回读整段，确认念的是这句稿子（见 `scripts/tts_qa.py`）。
+3. **口型在动**：抽 3 帧看嘴部区域有明显开合。
+
+### 放到 Remotion
+- `<OffthreadVideo muted src={staticFile('host/h01.mp4')} />`，声音仍用原 wav 铺在该段。
+- 素材比段落长就 rate=1 播到段落结束；比段落短才用 `playbackRate = 素材秒数 / 段秒数` 铺满。
+- **禁止**用 `<Loop>` 包 OffthreadVideo：会报 `No frame found at position …`。
+
+### 读音（同一套 TTS 通用）
+- `CAR` → 「卡」，`CAR-T` → 「卡T」。
+- 年份逐位读，且**只能用「零」**：写「二零二六年」。禁用 `〇`（U+3007），Vivi 会念成 xīng，ASR 回读会变成 2016。
