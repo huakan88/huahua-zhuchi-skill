@@ -63,7 +63,7 @@ def main():
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--width", type=int, default=1080)
     ap.add_argument("--height", type=int, default=1920)
-    ap.add_argument("--sharp", type=float, default=0.35)
+    ap.add_argument("--sharp", type=float, default=0.0)
     ap.add_argument("--crf", type=int, default=16)
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--esrgan")

@@ -12,7 +12,7 @@
 ⚠ 两个必须遵守的坑（2026-11-09 实测）：
   1. 必须 `-t 0`（不切 tile）。默认 128px 切块会把画面拼成错位碎块。
   2. 只用 `realesrgan-x4plus`。`realesr-animevideov3` 用在真人脸上会出描边感、睫毛结块。
-  3. x4plus 会把毛孔磨掉一档，所以接 `cas=0.35` 极轻锐化找回质感；不要上强锐化（会蜡）。
+  3. 不要加 cas。旧规则「cas=0.35 找回质感」已被实测推翻：锐化会在鼻梁/颧骨制造塑料高光，反而更像假人（2026-11-15 对比实测）。
 """
 import argparse
 import os
@@ -70,7 +70,7 @@ def main():
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--tool", default=None, help="realesrgan 可执行文件路径")
     ap.add_argument("--scale", type=int, default=4, help="模型放大倍数（默认 4，下采样到 1080x1920）")
-    ap.add_argument("--sharp", type=float, default=0.35, help="cas 锐化强度（0.35 极轻）")
+    ap.add_argument("--sharp", type=float, default=0.0, help="cas 锐化强度，默认 0 不加；实测 0.35 会出塑料高光")
     ap.add_argument("--crf", type=int, default=16)
     ap.add_argument("--out-w", type=int, default=1080)
     ap.add_argument("--out-h", type=int, default=1920)
