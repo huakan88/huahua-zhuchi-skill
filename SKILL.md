@@ -107,6 +107,8 @@ ffmpeg -i host_look.jpg -vf "crop=648:1152:108:0,scale=576:1024:flags=lanczos" r
 
 出画完 → 超分（**仅全屏段**）→ 再进 Remotion。
 
+> 搭配的证据板/要点卡动效，一律按 `koubo-video-skill` 的 `docs/MOTION_LOCKED_V29.md` 做（事件型动效、事件之间静止、取景硬切 ≤1.04、禁止整帧漂移与常驻运动）。片中动效不要另立一套标准。
+
 **`5080-16G`：整目录批量（3.5 倍速）**
 ```bash
 python <skill>/scripts/upscale_batch.py --src gen/renoise-s02.mp4 --out gen_up/renoise-s02.mp4 --work tmp_up/s02
